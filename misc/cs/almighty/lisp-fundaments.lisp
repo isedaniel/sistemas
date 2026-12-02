@@ -32,7 +32,7 @@
 
 ;; define functions in global-scope with defun
 (defun cube (x)
-  (* x x x))                            ; => CUBE
+  (* x x x))
 
 (cube 3)
 ;; => 27
@@ -44,6 +44,14 @@
     (* 2 (square x))))
 (square-then-double 3)
 ;; => 18
+
+;; labels allow recursive local functions
+(defun sum-of-squares (x y)
+  (labels ((square (x) (* x x))
+           (sum-them (x y) (+ (square x) (square y))))
+    (sum-them x y)))
+
+(sum-of-squares 1 2)
 
 ;; Parameters list are called lambda lists
 ;; parameters without options are required
@@ -98,7 +106,7 @@
 
 ;; Early return with return-from
 (defun early-return ()
-  (let ((nums '(2 3 4 5)))
+  (let ((nums '(2 2 4 4 6 6 7 8 8)))
     (dolist (n nums)
       (when (oddp n)
         (return-from early-return (format nil "~a is not even." n))))))
@@ -277,8 +285,8 @@
                                 (three san)))
  ; => *EN-TO-JA-LIST*
 ;; but it needs cadr to get the value
-(cadr (assoc 'one *en-to-ja-list*))
- ; => ICHI
+(cadr (passoc 'one *en-to-ja-list*))
+ ; => ICH
 
 ;; list can be treated as sets with adjoin
 (adjoin 'three '(one two three))
@@ -371,3 +379,23 @@
 ;; and across number types
 (equalp 1 1.0)
  ; => T
+
+(defun fun-with-cond (n)
+  (cond
+    ((eq n 1) (print "n is one."))
+    ((eq n 2) (print "n is two."))
+    (t (format nil "n is something (~a)." n))))
+
+(fun-with-cond 1)
+(fun-with-cond 2)
+(fun-with-cond 3)
+
+(defun check-case (this)
+  (case this
+    (:NOTHING "this is nothing.")
+    (:SOMETHING "this is something.")
+    (otherwise "this is something else.")))
+
+(check-case :NOTHING)
+(check-case :SOMETHING)
+(check-case :ANYTHING)
