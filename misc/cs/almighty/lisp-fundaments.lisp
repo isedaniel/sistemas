@@ -1,3 +1,4 @@
+;; to eval + print: SPC m e E
 
 ;; Global variable with defvar
 (defvar *debug* t)
@@ -285,7 +286,7 @@
                                 (three san)))
  ; => *EN-TO-JA-LIST*
 ;; but it needs cadr to get the value
-(cadr (passoc 'one *en-to-ja-list*))
+(cadr (assoc 'one *en-to-ja-list*))
  ; => ICH
 
 ;; list can be treated as sets with adjoin
@@ -323,11 +324,6 @@
  ; => *SOME-ALIST*
 *some-alist*
  ; => ((A 1) (B 2) (C 3))
-
-(setf (second (assoc 'c *some-alist*)) 7)
- ; => 7
-*some-alist*
- ; => ((A 1) (B 2) (C 7))
 
 ;; comparison operators for numbers are the usual, except for the inequality
 (= 1 1)
@@ -399,3 +395,77 @@
 (check-case :NOTHING)
 (check-case :SOMETHING)
 (check-case :ANYTHING)
+
+;; ITERATION
+
+;; mapping: apply a function to every element of a set
+(defun square (x)
+  (* x x))
+ ; => SQUARE
+
+(mapcar #'square '(1 2 3 4 5))
+ ; => (1 4 9 16 25)
+
+(map 'list #'square '(2 4 8 16))
+ ; => (4 16 64 256)
+
+(map 'string #'char-upcase "common lisp")
+ ; => "COMMON LISP"
+
+;; reduce: apply a function to convert a set of elements in one element
+
+;; the function needs two arguments
+(defun sum (x y) (+ x y))
+
+(reduce #'sum (mapcar #'square '(1 2 3 4 5)))
+ ; => 55 (6 bits, #x37, #o67, #b110111)
+ ;
+
+;; filter: keep elements that comply requirement
+(defun greater-than-10-p (e) (> e 10))
+
+(mapcar (lambda (x) (* x x)) '(2 4 8 16 32))
+ ; => (4 16 64 256 1024)
+
+(remove-if-not #'greater-than-10-p '(4 16 64 256 1024))
+ ; => (16 64 256 1024)
+ ;
+
+(defparameter *dangerous-animals* '(lion tiger polar-bear))
+
+(defun safe-animal-p (animal)
+  (not (member animal *dangerous-animals*)))
+
+(defparameter *safe-animals*
+  (remove-if-not #'safe-animal-p '(lion tiger dog polar-bear cat)))
+*safe-animals*
+ ; => (DOG CAT)
+
+;; repeat with dotimes
+(dotimes (i 5)
+  (if (= i 4)
+      (format t "~&Finally 4.")
+      (format t "~&~a" i)))
+; 0
+; 1
+; 2
+; 3
+; Finally 4. => NIL
+
+(dolist (el '(lion tiger dog polar-bear))
+  (format t "~&~a." el))
+; LION.
+; TIGER.
+; DOG.
+; POLAR-BEAR. => NIL
+
+;; dolist has an &optional result-form argument that is returned at the end
+;; it's commonly used for returning values at the end
+(defun my-reverse (lst)
+  (let ((result nil))
+    (dolist (item lst result)
+      (push item result))))
+(my-reverse '(one two three four))
+ ; => (FOUR THREE TWO ONE)
+
+;; iteration by looping
