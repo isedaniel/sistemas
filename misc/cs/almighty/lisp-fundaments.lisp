@@ -469,3 +469,63 @@
  ; => (FOUR THREE TWO ONE)
 
 ;; iteration by looping
+(loop :for item :in '(one two three) :do (print item))
+; ONE
+; TWO
+; THREE  => NIL
+
+;; predicate iterators like every
+(defun is-odd (n) (/= 0 (mod n 2)))
+
+(every #'is-odd '(1 2 3 4 5))
+ ; => NIL
+
+(every #'is-odd '(1 3 5))
+ ; => T
+
+;; also, some
+(some #'is-odd '(2 2 4 4 8 8 17))
+ ; => T
+
+;; also the not version of every
+(notevery #'is-odd '(1 2 3))
+ ; => T
+
+;; and notany
+(notany #'is-odd '(2 4 8))
+ ; => T
+
+;; I/O
+;; print send data to STD OUTPUT but also returns
+(print "hello, world")
+; "hello, world"  => "hello, world"
+
+;; it is useful for debugging
+(defun factorial (x)
+  (labels ((%factorial (y)
+             (cond ((< y 0) nil)
+                   ((= y 0) 1)
+                   (t (print (* y (%factorial (- y 1))))))))
+    (%factorial x)))
+
+(factorial 5)
+
+; 1
+; 2
+; 6
+; 24
+; 120  => 120 (7 bits, #x78, #o170, #b1111000)
+; I see all the progression until it returns the solution
+
+(defparameter *alist* '((:micah male 40 married japan)
+                        (:takae female 35 married japan)
+                        (:mom female 71 married america)
+                        (:papa male 75 married america)))
+
+(loop :for row :in *alist*
+      :do (format t "~&~a: ~a~%" (first row) (rest row)))
+; MICAH: (MALE 40 MARRIED JAPAN)
+; TAKAE: (FEMALE 35 MARRIED JAPAN)
+; MOM: (FEMALE 71 MARRIED AMERICA)
+; PAPA: (MALE 75 MARRIED AMERICA)
+;  => NIL
