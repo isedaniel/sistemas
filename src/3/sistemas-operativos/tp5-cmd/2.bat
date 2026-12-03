@@ -1,0 +1,1 @@
+copy "Temporal\*.pdf" "archivos\adobe"
