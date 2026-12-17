@@ -123,10 +123,70 @@
 
 ;; find-if takes a predicate function and returns the first value in a sequence
 ;; that evaluates to t.
-(defun win-or-block (board target-sum)
-  (let ((target-triplet (find-if (lambda (triplet) (= target-sum (sum-triplet *test-board* triplet))
-                                   *triplets*)))
-    (when target-triplet
-      (find-if (lambda (element) (= (nth element board) 0) target-triplet))))))
 
-(win-or-block *test-board* 2)
+(defun win-or-block (board target-sum)
+  (let ((target-triplet (find-if (lambda (triplet) (= target-sum (sum-triplet *test-board* triplet)))
+                                 *triplets*)))
+    (when target-triplet
+      (find-if (lambda (element) (= (nth element board) 0)) target-triplet))))
+
+
+(defun make-three-in-a-row (board)
+  (let ((move (win-or-block board (* 2 *player-two*))))
+    (when move
+      (list move (format nil "~&Winning move at ~a." move)))))
+
+(defun block-opponent-win (board)
+  (let ((move (win-or-block board (* 2 *player-one*))))
+    (when move
+      (list move (format nil "~&Danger! move at ~a." move)))))
+
+(defun take-random-position (board)
+  (let ((move (+ 1 (random 9))))
+    (cond ((= 0 (nth move board))
+           (place-piece board *player-two* move)
+           (list move "Picking random position."))
+          (t
+           (take-random-position board)))))
+
+(defun human-move (board)
+  (format t "~&It's ~a's turn." (convert-to-letter *player-one*))
+  (print-board board)
+  (let* ((move (read-legal-move *player-one* board))
+         (updated-board (place-piece board *player-one* move))
+         (winner (winner-p updated-board)))
+    (cond (winner
+           (print-board updated-board)
+           (format t "~a wins!" (convert-to-letter (/ (first winner) 3))))
+          ((tie-p updated-board)
+           (print-board updated-board)
+           (format t "It's a tie!"))
+          (t
+           (computer-move board)))))
+
+(defun computer-move (board)
+  (format t "~&It's ~a's turn." (convert-to-letter *player-two*))
+  (print-board board)
+  (let* ((move-and-strategy (choose-move board))
+         (move (first move-and-strategy))
+         (strategy (second move-and-strategy))
+         (updated-board (place-piece board *player-two* move))
+         (winner (winner-p updated-board)))
+    (format t "~&My move: ~a~%" move)
+    (format t "~&My strategy: ~a~%" strategy)
+    (cond (winner
+           (print-board updated-board)
+           (format t "~a wins!" (convert-to-letter (/ (first winner) 3))))
+          ((tie-p updated-board)
+           (print-board updated-board)
+           (format t "It's a tie!"))
+          (t
+           (human-move board)))))
+
+(defun play-game-with-computer ()
+  (reset-board)
+  (if (y-or-n-p "Do you want to go first, human?")
+      (human-move *board*)
+      (computer-move *board*)))
+
+(play-game-with-computer)
