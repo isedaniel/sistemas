@@ -38,12 +38,12 @@
 (compute-sums *board*)
 
 (defun winner-p (board)
-  (let ((sums (compute-sums *board*)))
+  (let ((sums (compute-sums board)))
     (or (member (* 3 *player-one*) sums)
         (member (* 3 *player-two*) sums))))
 
 (defun tie-p (board)
-  (not (member 0 *board*)))
+  (not (member 0 board)))
 
 (winner-p *board*)
 (tie-p *board*)
@@ -67,10 +67,7 @@
   (print-row (nth 4 board) (nth 5 board) (nth 6 board))
   (format t "-----------")
   (print-row (nth 7 board) (nth 8 board) (nth 9 board))
-  (format t "-----------")
   (format t "~&~%"))
-
-(print-board *board*)
 
 (defun read-legal-move (piece board)
   (let ((move (read)))
@@ -125,7 +122,7 @@
 ;; that evaluates to t.
 
 (defun win-or-block (board target-sum)
-  (let ((target-triplet (find-if (lambda (triplet) (= target-sum (sum-triplet *test-board* triplet)))
+  (let ((target-triplet (find-if (lambda (triplet) (= target-sum (sum-triplet board triplet)))
                                  *triplets*)))
     (when target-triplet
       (find-if (lambda (element) (= (nth element board) 0)) target-triplet))))
@@ -189,4 +186,55 @@
       (human-move *board*)
       (computer-move *board*)))
 
-(play-game-with-computer)
+;; making the computer "think" about strategy may imply adding concepts to the
+;; code, like corners and sides
+(defparameter *corners* '(1 3 7 9))
+(defparameter *sides* '(1 2 3 4 6 7 8 9))
+
+;; first, detect the squeeze strategy
+;; but being certain that is on a diagonal
+(defun diagonal-p (triplet)
+  (every (lambda (item)
+           (or (member item *corners*)
+               (= 5 item)))
+         triplet))
+
+;; and checking that human is in the middle
+(defun human-in-middle-p (board)
+  (= (nth 5 board) *player-one*))
+
+(defun side-empty-p (board)
+  (find-empty-position board *sides*))
+
+(defun find-empty-position (board search-area)
+  (find-if (lambda (x) (= 0 (nth x board))) search-area))
+
+(defun detect-squeeze (board target-sum)
+  (let ((squeeze-p
+          (find-if (lambda (triplet)
+                     (and (= (sum-triplet board triplet) target-sum)
+                          (diagonal-p triplet)
+                          (not (human-in-middle-p board))
+                          (side-empty-p board)))
+                   *triplets*)))
+    (when squeeze-p
+      (find-empty-position board *sides*))))
+
+(defparameter *squeeze* (list 'board 1 0 0 0 10 0 0 0 1))
+;  X |   |
+; -----------
+;    | O |
+; -----------
+;    |   | X
+;
+
+(defun detect-two-on-one (board target-sum)
+  (let ((two-on-one-p
+          (find-if (lambda (triplet)
+                       (and (= (sum-triplet board triplet) target-sum)
+                            (diagonal-p triplet)
+                            (human-in-middle-p board)
+                            (side-empty-p board)))
+                   *triplets*)))
+    (when two-on-one-p
+      (find-empty-position board *corners*))))
